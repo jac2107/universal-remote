@@ -1,0 +1,102 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #101114;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 430px;
+  margin: auto;
+  padding: 25px 20px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+header h1 {
+  font-size: 27px;
+}
+
+header p, #status {
+  color: #a1a1aa;
+}
+
+.connection, .remote {
+  background: #1d1e23;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #444;
+  background: #292a30;
+  color: white;
+  margin-bottom: 12px;
+}
+
+button {
+  border: none;
+  border-radius: 12px;
+  background: #34363e;
+  color: white;
+  padding: 14px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:active {
+  background: #555a66;
+  transform: scale(.96);
+}
+
+.connection > button {
+  width: 100%;
+  background: #2563eb;
+}
+
+.remote button {
+  min-width: 65px;
+  margin: 5px;
+}
+
+.power, .navigation, .controls, .volume {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+
+.power button {
+  border-radius: 50%;
+  width: 65px;
+  height: 65px;
+  font-size: 25px;
+  background: #7f2525;
+}
+
+.navigation {
+  flex-direction: column;
+}
+
+.navigation button {
+  min-width: 65px;
+  height: 55px;
+}
+
+.navigation div {
+  display: flex;
+  align-items: center;
+}

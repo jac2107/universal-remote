@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Universal Remote</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Universal Remote</h1>
+      <p>Tu control remoto inteligente</p>
+    </header>
+
+    <section class="connection">
+      <h2>Conectar televisor</h2>
+      <input id="tvIp" placeholder="IP del Samsung (192.168.1.XX)">
+      <button onclick="connectTV()">Conectar</button>
+      <p id="status">Desconectado</p>
+    </section>
+
+    <section class="remote">
+      <h2>Control remoto</h2>
+
+      <div class="power">
+        <button onclick="sendKey('KEY_POWER')">⏻</button>
+      </div>
+
+      <div class="navigation">
+        <button onclick="sendKey('KEY_UP')">▲</button>
+        <div>
+          <button onclick="sendKey('KEY_LEFT')">◀</button>
+          <button onclick="sendKey('KEY_ENTER')">OK</button>
+          <button onclick="sendKey('KEY_RIGHT')">▶</button>
+        </div>
+        <button onclick="sendKey('KEY_DOWN')">▼</button>
+      </div>
+
+      <div class="controls">
+        <button onclick="sendKey('KEY_RETURN')">↩ Atrás</button>
+        <button onclick="sendKey('KEY_HOME')">⌂ Inicio</button>
+        <button onclick="sendKey('KEY_EXIT')">Salir</button>
+      </div>
+
+      <div class="volume">
+        <button onclick="sendKey('KEY_VOLUP')">Volumen +</button>
+        <button onclick="sendKey('KEY_MUTE')">Silencio</button>
+        <button onclick="sendKey('KEY_VOLDOWN')">Volumen -</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
