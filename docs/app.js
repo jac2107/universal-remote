@@ -4,6 +4,10 @@ const APP_NAME = btoa("UniversalRemoteWeb");
 
 let socket = null;
 
+function vibrar() {
+  if (navigator.vibrate) navigator.vibrate(12);
+}
+
 function wsUrl() {
   return `ws://${TV_IP}:${TV_PORT}/api/v2/channels/samsung.remote.control?name=${APP_NAME}`;
 }
@@ -15,23 +19,22 @@ function conectarTV() {
   socket = new WebSocket(wsUrl());
 
   socket.onopen = () => {
-    estado.textContent = "Conectado al TV";
+    estado.textContent = "Conectado";
     document.getElementById("control").hidden = false;
     document.getElementById("televisores").hidden = true;
   };
 
   socket.onmessage = (event) => {
-    // El TV puede pedir autorización la primera vez (aparece un popup en pantalla)
     try {
       const msg = JSON.parse(event.data);
       if (msg.event === "ms.channel.connect") {
-        estado.textContent = "Conectado al TV";
+        estado.textContent = "Conectado";
       }
     } catch (e) { /* ignorar mensajes no-JSON */ }
   };
 
   socket.onerror = () => {
-    estado.textContent = "Error de conexión. ¿Estás en el mismo Wi-Fi que el TV?";
+    estado.textContent = "Error: ¿mismo Wi-Fi que el TV?";
   };
 
   socket.onclose = () => {
@@ -42,8 +45,10 @@ function conectarTV() {
 }
 
 function enviarTecla(key) {
+  vibrar();
+
   if (!socket || socket.readyState !== WebSocket.OPEN) {
-    document.getElementById("estado").textContent = "No conectado al TV";
+    document.getElementById("estado").textContent = "No conectado";
     return;
   }
 
@@ -66,9 +71,13 @@ document.querySelectorAll("[data-key]").forEach(boton => {
   });
 });
 
-document.getElementById("buscar").addEventListener("click", conectarTV);
+document.getElementById("buscar").addEventListener("click", () => {
+  vibrar();
+  conectarTV();
+});
 
 document.getElementById("desconectar").addEventListener("click", () => {
+  vibrar();
   if (socket) socket.close();
 });
 
