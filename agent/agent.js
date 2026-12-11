@@ -1,70 +1,68 @@
 
 const WebSocket = require("ws");
-const readline = require("readline");
 const { discoverSamsungTVs } = require("./discovery");
 
-const commands = {
-  arriba: "KEY_UP",
-  abajo: "KEY_DOWN",
-  izquierda: "KEY_LEFT",
-  derecha: "KEY_RIGHT",
-  ok: "KEY_ENTER",
-  atras: "KEY_RETURN",
-  inicio: "KEY_HOME",
-  volumenmas: "KEY_VOLUP",
-  volumenmenos: "KEY_VOLDOWN",
-  silencio: "KEY_MUTE",
-  canalmas: "KEY_CHUP",
-  canalmenos: "KEY_CHDOWN",
-  play: "KEY_PLAY",
-  pausa: "KEY_PAUSE",
-  salir: "KEY_EXIT"
-};
+const SERVER_URL = process.env.REMOTE_SERVER || "ws://localhost:3000/agent";
+const TOKEN = process.env.REMOTE_TOKEN;
 
-async function main() {
-  console.log("Buscando televisores Samsung...");
+const RECONNECT_DELAY = 5000;
+
+let cloudSocket = null;
+let tvSocket = null;
+let tvInfo = null;
+let reconnectTimer = null;
+
+const allowedKeys = [
+  "KEY_UP", "KEY_DOWN", "KEY_LEFT", "KEY_RIGHT",
+  "KEY_ENTER", "KEY_RETURN", "KEY_HOME",
+  "KEY_VOLUP", "KEY_VOLDOWN", "KEY_MUTE",
+  "KEY_CHUP", "KEY_CHDOWN", "KEY_POWER",
+  "KEY_POWEROFF", "KEY_PLAY", "KEY_PAUSE", "KEY_EXIT"
+];
+
+function sendStatus() {
+  if (cloudSocket?.readyState === WebSocket.OPEN) {
+    cloudSocket.send(JSON.stringify({
+      type: "status",
+      connected: tvSocket?.readyState === WebSocket.OPEN,
+      tv: tvInfo
+    }));
+  }
+}
+
+async function connectTV() {
+  if (tvSocket?.readyState === WebSocket.OPEN) return;
+
+  console.log("Buscando televisor...");
 
   const televisions = await discoverSamsungTVs();
 
-  if (televisions.length === 0) {
-    console.log("No se encontraron televisores.");
+  if (!televisions.length) {
+    console.log("No se encontró ningún Samsung.");
+    sendStatus();
     return;
   }
 
-  const tv = televisions[0];
+  tvInfo = televisions[0];
 
-  console.log("\nTelevisor:", tv.name);
-  console.log("Modelo:", tv.model);
-  console.log("Conectando...");
-
-  const protocol = tv.secure ? "wss" : "ws";
+  const protocol = tvInfo.secure ? "wss" : "ws";
   const name = Buffer.from("UniversalRemote").toString("base64");
 
   const url =
-    `${protocol}://${tv.ip}:${tv.port}` +
-    `/api/v2/channels/samsung.remote.control` +
-    `?name=${encodeURIComponent(name)}`;
+    `${protocol}://${tvInfo.ip}:${tvInfo.port}` +
+    `/api/v2/channels/samsung.remote.control?name=${encodeURIComponent(name)}`;
+
+  console.log("Conectando con:", tvInfo.model);
 
   const socket = new WebSocket(url, {
     rejectUnauthorized: false
   });
 
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout
-  });
+  tvSocket = socket;
 
   socket.on("open", () => {
-    console.log("\n¡Conectado al Samsung!");
-    console.log("\nComandos disponibles:");
-
-    Object.keys(commands).forEach(command => {
-      console.log(" -", command);
-    });
-
-    console.log("\nEscribe un comando o 'ayuda'.");
-    rl.setPrompt("Universal Remote > ");
-    rl.prompt();
+    console.log("¡Samsung conectado!");
+    sendStatus();
   });
 
   socket.on("message", data => {
@@ -72,53 +70,79 @@ async function main() {
       const message = JSON.parse(data.toString());
 
       if (message.event === "ms.channel.connect") {
-        console.log("\nAutorización de conexión confirmada.");
+        console.log("Conexión autorizada por el Samsung.");
+        sendStatus();
       }
-    } catch {
-      console.log("Mensaje recibido:", data.toString());
-    }
-  });
-
-  socket.on("error", error => {
-    console.error("\nError:", error.message);
+    } catch {}
   });
 
   socket.on("close", () => {
-    console.log("\nConexión cerrada.");
-    rl.close();
-  });
+    console.log("Conexión con TV cerrada.");
 
-  rl.on("line", input => {
-    const command = input.trim().toLowerCase();
-
-    if (command === "ayuda") {
-      console.log("Comandos:", Object.keys(commands).join(", "));
-    } else if (command === "desconectar") {
-      socket.close();
-      rl.close();
-      return;
-    } else if (commands[command]) {
-      if (socket.readyState !== WebSocket.OPEN) {
-        console.log("El televisor no está conectado.");
-      } else {
-        socket.send(JSON.stringify({
-          method: "ms.remote.control",
-          params: {
-            Cmd: "Click",
-            DataOfCmd: commands[command],
-            Option: "false",
-            TypeOfRemote: "SendRemoteKey"
-          }
-        }));
-
-        console.log("Enviado:", commands[command]);
-      }
-    } else {
-      console.log("Comando desconocido. Escribe 'ayuda'.");
+    if (tvSocket === socket) {
+      tvSocket = null;
     }
 
-    rl.prompt();
+    sendStatus();
+  });
+
+  socket.on("error", error => {
+    console.error("Error TV:", error.message);
   });
 }
 
-main().catch(console.error);
+function connectCloud() {
+  if (!TOKEN) {
+    console.error("Falta configurar REMOTE_TOKEN.");
+    process.exit(1);
+  }
+
+  console.log("Conectando con el servidor...");
+
+  cloudSocket = new WebSocket(
+    `${SERVER_URL}?token=${encodeURIComponent(TOKEN)}`
+  );
+
+  cloudSocket.on("open", async () => {
+    console.log("¡Conectado al servidor!");
+    await connectTV();
+  });
+
+  cloudSocket.on("message", async data => {
+    try {
+      const message = JSON.parse(data.toString());
+
+      if (message.type === "key") {
+        if (!allowedKeys.includes(message.key)) return;
+
+        if (tvSocket?.readyState === WebSocket.OPEN) {
+          tvSocket.send(JSON.stringify({
+            method: "ms.remote.control",
+            params: {
+              Cmd: "Click",
+              DataOfCmd: message.key,
+              Option: "false",
+              TypeOfRemote: "SendRemoteKey"
+            }
+          }));
+        } else {
+          console.log("TV desconectado. No se envió:", message.key);
+        }
+      }
+    } catch (error) {
+      console.error("Error procesando orden:", error.message);
+    }
+  });
+
+  cloudSocket.on("close", () => {
+    console.log("Servidor desconectado. Reintentando...");
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(connectCloud, RECONNECT_DELAY);
+  });
+
+  cloudSocket.on("error", error => {
+    console.error("Error del servidor:", error.message);
+  });
+}
+
+connectCloud();
