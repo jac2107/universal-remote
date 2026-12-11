@@ -15,9 +15,7 @@
       <svg viewBox="0 0 24 24"><path d="M12 2v8"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>
     </button>
     <p id="estado">Conectando...</p>
-    <button class="icon-btn" data-key="KEY_MUTE" aria-label="Silencio">
-      <svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m23 9-6 6"/><path d="m17 9 6 6"/></svg>
-    </button>
+    <span class="spacer"></span>
   </header>
 
   <section id="televisores">
@@ -26,10 +24,16 @@
 
   <section id="control" hidden>
 
-    <div class="row source-row">
-      <button class="pill-btn" data-key="KEY_SOURCE">Fuente</button>
-      <button class="pill-btn" data-key="KEY_MENU">Menú</button>
-      <button class="pill-btn" data-key="KEY_GUIDE">Guía</button>
+    <div class="row icon-row">
+      <button class="icon-btn small" data-key="KEY_SOURCE" aria-label="Fuente">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M9 21h6"/><path d="M12 18v3"/></svg>
+      </button>
+      <button class="icon-btn small" data-key="KEY_MENU" aria-label="Menú">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+      </button>
+      <button class="icon-btn small" data-key="KEY_GUIDE" aria-label="Guía">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 4v3"/><path d="M16 4v3"/></svg>
+      </button>
     </div>
 
     <div class="dpad">
@@ -55,8 +59,8 @@
       <button class="icon-btn small" data-key="KEY_HOME" aria-label="Inicio">
         <svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
       </button>
-      <button class="icon-btn small" data-key="KEY_EXIT" aria-label="Salir">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+      <button class="icon-btn small" data-key="KEY_MUTE" aria-label="Silencio">
+        <svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m23 9-6 6"/><path d="m17 9 6 6"/></svg>
       </button>
     </div>
 
