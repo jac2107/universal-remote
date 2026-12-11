@@ -5,98 +5,111 @@
 
 body {
   margin: 0;
-  background: #101114;
+  min-height: 100vh;
+  background: #111;
   color: white;
   font-family: Arial, sans-serif;
-}
-
-.container {
-  max-width: 430px;
-  margin: auto;
-  padding: 25px 20px;
-}
-
-header {
-  text-align: center;
-  margin-bottom: 30px;
-}
-
-header h1 {
-  font-size: 27px;
-}
-
-header p, #status {
-  color: #a1a1aa;
-}
-
-.connection, .remote {
-  background: #1d1e23;
-  border-radius: 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   padding: 20px;
-  margin-bottom: 20px;
 }
 
-input {
+.remote {
   width: 100%;
-  padding: 14px;
-  border-radius: 10px;
-  border: 1px solid #444;
-  background: #292a30;
-  color: white;
-  margin-bottom: 12px;
+  max-width: 360px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 27px;
+  margin-bottom: 10px;
+}
+
+#estado {
+  color: #aaa;
+  font-size: 14px;
+  min-height: 20px;
 }
 
 button {
-  border: none;
-  border-radius: 12px;
-  background: #34363e;
+  background: #292929;
   color: white;
-  padding: 14px;
+  border: 1px solid #444;
+  border-radius: 12px;
+  padding: 15px;
   font-size: 15px;
   cursor: pointer;
+  min-width: 55px;
 }
 
 button:active {
-  background: #555a66;
+  background: #555;
   transform: scale(.96);
 }
 
-.connection > button {
+#buscar {
   width: 100%;
-  background: #2563eb;
+  margin-top: 20px;
 }
 
-.remote button {
-  min-width: 65px;
-  margin: 5px;
+#televisores button {
+  width: 100%;
+  margin-top: 10px;
 }
 
-.power, .navigation, .controls, .volume {
+.power {
+  background: #b3261e;
+  border: none;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  font-size: 28px;
+  margin: 20px auto;
+}
+
+.directions {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
+  gap: 8px;
   margin: 15px 0;
 }
 
-.power button {
-  border-radius: 50%;
+.directions div {
+  display: flex;
+  gap: 8px;
+}
+
+.directions button {
   width: 65px;
-  height: 65px;
-  font-size: 25px;
-  background: #7f2525;
-}
-
-.navigation {
-  flex-direction: column;
-}
-
-.navigation button {
-  min-width: 65px;
   height: 55px;
 }
 
-.navigation div {
+.directions div button:nth-child(2) {
+  border-radius: 50%;
+  background: #444;
+}
+
+.actions, .volume {
   display: flex;
-  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 15px 0;
+}
+
+.actions button, .volume button {
+  flex: 1;
+  font-size: 13px;
+  padding: 13px 5px;
+}
+
+#desconectar {
+  width: 100%;
+  margin-top: 15px;
+  background: #292929;
+}
+
+[hidden] {
+  display: none !important;
 }
